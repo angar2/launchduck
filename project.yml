@@ -1,0 +1,98 @@
+name: Launchduck
+options:
+  deploymentTarget:
+    macOS: "26.0"
+  bundleIdPrefix: com.angar2
+  createIntermediateGroups: true
+
+packages:
+  # 자동 업데이트. 이정표 조회, 서명 검증, 번들 교체, 재실행을 맡는다.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.9.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "26.0"
+    ENABLE_APP_SANDBOX: "NO"
+    DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+
+targets:
+  Launchduck:
+    type: application
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - Sources
+      - Resources/AppIcon.icon
+      # 오픈소스 고지(Sparkle MIT 저작권 고지). 배포 앱 Contents/Resources 에 그대로 들어간다.
+      - path: THIRD_PARTY_NOTICES.md
+        buildPhase: resources
+    # Info.plist 고정 키. GENERATE_INFOPLIST_FILE과 합쳐진다. Sparkle 키는 INFOPLIST_KEY_ 설정으로는 들어가지 않아 여기에 둔다.
+    info:
+      path: Resources/Info.plist
+      properties:
+        # Sparkle 설정. 공개 키는 공개해도 되는 값이다(비밀 키는 개발자 맥 로그인 키체인의 계정 launchduck에만 있다).
+        SUFeedURL: $(SPARKLE_FEED_URL)
+        SUPublicEDKey: $(SPARKLE_PUBLIC_KEY)
+        SUEnableAutomaticChecks: true
+        SUScheduledCheckInterval: 86400
+        SUEnableSystemProfiling: false
+        # Sparkle 표준 창이 한국어로 뜨게 한다(앱 화면이 한국어이므로). 번들에 한국어가 있다고 알리는 목록이다.
+        CFBundleLocalizations: [en, ko]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.angar2.launchduck
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_CFBundleDisplayName: Launchduck
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        ENABLE_PREVIEWS: "NO"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        # 이정표 주소는 시험 빌드가 로컬 주소로 덮어 쓸 수 있게 빌드 설정으로 뺐다
+        # (xcodebuild ... SPARKLE_FEED_URL=http://127.0.0.1:8099/appcast.xml).
+        SPARKLE_FEED_URL: "https://raw.githubusercontent.com/angar2/launchduck/main/appcast.xml"
+        # 공개 키도 시험 빌드가 임시 키로 덮어 쓸 수 있게 빌드 설정으로 뺐다. 배포 빌드는 이 값 그대로다.
+        SPARKLE_PUBLIC_KEY: "lIbP7E9x3VgJcNfDv3zalHXg1FvftdeMyXLVQsI+QjM="
+      # 배포 빌드만 Developer ID 서명 + Hardened Runtime(공증의 전제 조건). Debug는 로컬 서명 그대로 둔다.
+      # 서명 요건이 번들 ID + 팀 ID로 고정돼 업데이트 뒤에도 로그 폴더 접근 허용이 유지된다.
+      # 버전은 Scripts/build-dmg.sh가 MARKETING_VERSION·CURRENT_PROJECT_VERSION을 명령줄로 덮어 넣는다.
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "Developer ID Application"
+          DEVELOPMENT_TEAM: L7J8SQ9T5F
+          ENABLE_HARDENED_RUNTIME: "YES"
+          OTHER_CODE_SIGN_FLAGS: "--timestamp"
+    dependencies:
+      - package: Sparkle
+        product: Sparkle
+
+  LaunchduckTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - Tests/LaunchduckTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+        PRODUCT_BUNDLE_IDENTIFIER: com.angar2.launchduck.tests
+    dependencies:
+      - target: Launchduck
+
+schemes:
+  Launchduck:
+    build:
+      targets:
+        Launchduck: all
+        LaunchduckTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - LaunchduckTests

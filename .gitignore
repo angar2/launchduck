@@ -1,0 +1,18 @@
+# 빌드 산출물
+DerivedData/
+build/
+.build/
+
+# project.yml에서 xcodegen generate로 다시 만드는 생성물
+*.xcodeproj
+
+# Xcode 사용자 상태
+xcuserdata/
+*.xcuserstate
+
+# 이 맥에서만 쓰는 로컬 설정(공증 프로필 이름 등). 리포에 올리지 않는다.
+.launchduck-local/
+
+# macOS
+.DS_Store
+Design/FlowMockup/compare/

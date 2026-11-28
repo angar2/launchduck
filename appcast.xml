@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Launchduck 버전 이정표 (Sparkle appcast)
+
+  앱이 하루에 한 번 이 파일을 읽어 자기 버전과 대조한다.
+  주소: https://raw.githubusercontent.com/angar2/launchduck/main/appcast.xml
+
+  손으로 고치지 않는다. Scripts/make-appcast.sh 가 dmg 서명과 함께 항목을 더한다.
+  각 항목의 sparkle:edSignature 는 배포자 비밀 키로 만든 서명이며,
+  앱은 자신이 내장한 공개 키로 이를 검증한다. 검증에 실패한 파일은 설치하지 않는다.
+-->
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Launchduck</title>
+    <link>https://raw.githubusercontent.com/angar2/launchduck/main/appcast.xml</link>
+    <description>Launchduck 업데이트</description>
+    <language>ko</language>
+    <item>
+      <title>0.1.0</title>
+      <pubDate>Sat, 28 Nov 2026 13:11:03 +0900</pubDate>
+      <sparkle:version>62</sparkle:version>
+      <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description sparkle:format="markdown"><![CDATA[First release of Launchduck.
+
+- See every launchd job in `~/Library/LaunchAgents` in one window, split into My jobs and Others.
+- Turn jobs on and off, run them now, and change simple schedules.
+- Add a description and a project to each job. Jobs in the same project are grouped in a folder.
+- Changes made outside the app show up on their own within a few seconds.
+- Updates are checked once a day, or any time from the app menu.
+
+Launchduck의 첫 릴리스예요.
+
+- `~/Library/LaunchAgents`의 launchd 작업을 한 창에서 내 작업과 그 외로 나눠 볼 수 있어요.
+- 작업을 켜고 끄고, 지금 실행하고, 간단한 일정을 고칠 수 있어요.
+- 작업마다 설명과 프로젝트를 붙일 수 있어요. 같은 프로젝트의 작업은 폴더로 묶여요.
+- 앱 밖에서 바뀐 내용은 몇 초 안에 저절로 반영돼요.
+- 업데이트는 하루에 한 번 확인하고, 앱 메뉴에서 언제든 확인할 수 있어요.]]></description>
+      <enclosure url="https://github.com/angar2/launchduck/releases/download/v0.1.0/Launchduck-0.1.0.dmg"
+                 type="application/octet-stream"
+                 sparkle:edSignature="qbpA85FIUWc7Ye1voL7Rxnsl4ULjfsZIq+zeBRYU1DmxaKBI6mEAr7SqiTxA2BHSxWYvSiMGWxLZRaKxfkjKAA==" length="3205896" />
+    </item>
+  </channel>
+</rss>
